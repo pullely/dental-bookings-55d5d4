@@ -1,0 +1,15 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: BK-0
+  title: "Booking, written down"
+spec:
+  goal: "The Booking epic is written down as its design, with a contract for each of its tasks, so every one of them builds from it."
+  affects:
+    - "specs/**"
+    - "tasks/**"
+  doneWhen:
+    - "specs/epics/dental-bookings-booking/ has README.md, design.md, implementation-plan.md, risks-and-open-questions.md and IMPLEMENTATION-STATUS.md"
+    - "tasks/ has a TaskContract.yaml for BK-0, BK-1, BK-2, BK-3, BK-4, matching the contract attached to it"
+    - "Each of the five docs is attached to the plan with orun spec push"
+  gates: []

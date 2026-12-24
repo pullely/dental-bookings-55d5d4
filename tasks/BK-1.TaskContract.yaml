@@ -1,0 +1,14 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: BK-1
+  title: "Treatments offered"
+spec:
+  goal: "Patients see what the practice does and how long each treatment takes."
+  affects:
+    - "**"
+  doneWhen:
+    - "The treatments page lists every treatment held for the practice"
+    - "Each treatment shows its length in minutes"
+    - "Choosing a treatment opens booking with that treatment chosen"
+  gates: []

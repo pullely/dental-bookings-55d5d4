@@ -1,0 +1,14 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: BK-3
+  title: "Book a slot"
+spec:
+  goal: "A patient takes a time, types a few details, and it is theirs."
+  affects:
+    - "**"
+  doneWhen:
+    - "Booking a free time saves it and the patient sees a confirmation"
+    - "The booked time shows as taken on that day for anyone else"
+    - "Two people cannot end up holding the same time"
+  gates: []

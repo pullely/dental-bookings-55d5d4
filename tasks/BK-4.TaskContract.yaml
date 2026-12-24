@@ -1,0 +1,13 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: BK-4
+  title: "Booking page"
+spec:
+  goal: "The patient leaves knowing exactly what they booked and when."
+  affects:
+    - "**"
+  doneWhen:
+    - "After booking, the patient lands on a page naming their treatment, date and time"
+    - "The page shows a short reference for the booking"
+  gates: []

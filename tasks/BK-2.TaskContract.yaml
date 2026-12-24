@@ -1,0 +1,14 @@
+apiVersion: orun.io/v1
+kind: TaskContract
+metadata:
+  name: BK-2
+  title: "Open times"
+spec:
+  goal: "Patients see which times are free and which are already taken."
+  affects:
+    - "**"
+  doneWhen:
+    - "A day shows its times, each marked free or taken"
+    - "A time already booked shows as taken"
+    - "Opening another day shows that day's times"
+  gates: []
