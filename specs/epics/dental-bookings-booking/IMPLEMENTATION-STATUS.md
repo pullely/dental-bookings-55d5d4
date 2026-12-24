@@ -6,7 +6,7 @@ opens and ships.
 | Key  | Task                  | Status      | Pull request | Notes                              |
 |------|-----------------------|-------------|--------------|------------------------------------|
 | BK-0 | Booking, written down | Shipped     | #3           | The design and the five contracts. |
-| BK-1 | Treatments offered    | In review   | #4           | The treatments page at `/` and `/book/<treatment>`; the treatments and opening-hours tables, seeded with placeholders. See "BK-1" below. |
+| BK-1 | Treatments offered    | Shipped     | #4           | The treatments page at `/` and `/book/<treatment>`; the treatments and opening-hours tables, seeded with placeholders. See "BK-1" below. |
 | BK-2 | Open times            | Not started | none         |                                    |
 | BK-3 | Book a slot           | Not started | none         |                                    |
 | BK-4 | Booking page          | Not started | none         |                                    |
