@@ -35,5 +35,14 @@ export const manifest: MigrationManifest = {
       description:
         "Booking: the treatments and opening_hours tables, seeded with the practice's (placeholder) treatment list and weekly hours",
     },
+    {
+      id: "030_bookings",
+      context: "app",
+      path: "030_bookings/up.sql",
+      checksum:
+        "7670a30f69afba3fc2d06201dbbe5da5e4eca98d83c00a23dd3e899f49218f33",
+      description:
+        "Booking: the bookings table and the booked_slots table whose (date, starts) key refuses a second claim on any 15-minute piece; both empty",
+    },
   ],
 };

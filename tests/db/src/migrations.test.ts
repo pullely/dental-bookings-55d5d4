@@ -94,12 +94,13 @@ describe("db-migrate apply, over the D1 REST API, into real SQLite", () => {
     const adapter = new D1ApiAdapter("acct", "db-id", "token", fetchImpl);
     const result = await runMigrations(manifest, { mode: "apply", migrationsDir, adapter });
     expect(result.failed).toBeNull();
-    expect(result.applied).toEqual(["000_control_baseline", "010_todos", "020_booking_catalog"]);
-    expect(tables(db)).toEqual(["_migrations_applied", "_migrations_lock", "opening_hours", "todos", "treatments"]);
+    expect(result.applied).toEqual(["000_control_baseline", "010_todos", "020_booking_catalog", "030_bookings"]);
+    expect(tables(db)).toEqual(["_migrations_applied", "_migrations_lock", "booked_slots", "bookings", "opening_hours", "todos", "treatments"]);
     expect(db.prepare("SELECT id FROM _migrations_applied ORDER BY id").all().map((r) => r.id)).toEqual([
       "000_control_baseline",
       "010_todos",
       "020_booking_catalog",
+      "030_bookings",
     ]);
     // The lock is released, and every call was the account's database with the token.
     expect(db.prepare("SELECT * FROM _migrations_lock").all()).toEqual([]);
@@ -155,7 +156,7 @@ describe("db-migrate apply, over the D1 REST API, into real SQLite", () => {
     db.prepare("INSERT INTO todos (description) VALUES (?)").all("kept");
     const again = await runMigrations(manifest, { mode: "apply", migrationsDir, adapter });
     expect(again.applied).toEqual([]);
-    expect(again.skipped).toEqual(["000_control_baseline", "010_todos", "020_booking_catalog"]);
+    expect(again.skipped).toEqual(["000_control_baseline", "010_todos", "020_booking_catalog", "030_bookings"]);
     expect(db.prepare("SELECT COUNT(*) AS n FROM treatments").all()[0]?.n).toBe(4);
     expect(db.prepare("SELECT description FROM todos").all().map((r) => r.description)).toEqual(["kept"]);
   });
