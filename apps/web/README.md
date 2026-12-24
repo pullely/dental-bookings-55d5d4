@@ -1,19 +1,23 @@
 # apps/web — the site
 
-A todo list, from Vercel's Next.js + Turso starter (in
-[next.js/examples](https://github.com/vercel/next.js/tree/canary/examples),
-MIT), running on Cloudflare Workers + Static Assets with the todos in
-Cloudflare D1 instead of Turso:
+The dental practice's booking site, on Cloudflare Workers + Static Assets
+with its data in Cloudflare D1 (built from Vercel's Next.js + Turso starter,
+in [next.js/examples](https://github.com/vercel/next.js/tree/canary/examples),
+MIT):
 
-- One page: the list (a server component reading the `DB` binding) and a form
-- Adding and removing a todo are server actions (`app/actions.ts`)
-- `lib/turso.ts` keeps the libSQL client's `execute()` shape over D1, so the
-  SQL is the upstream template's, unchanged
-- The `todos` table is a migration in `packages/db`, applied before every
-  deploy by the `db-migrate` component — not created by the page, as
-  upstream did on first use
+- `/` — the treatments page: every treatment in the `treatments` table, with
+  its length in minutes and its price from (`app/page.tsx`)
+- `/book/<treatment>` — booking for that treatment, with it shown at the top
+  (`app/book/[treatment]/page.tsx`); an unknown treatment is a 404
+- `lib/treatments.ts` reads the list; `lib/turso.ts` keeps the libSQL
+  client's `execute()` shape over D1
+- The tables and their seeded rows are migrations in `packages/db`, applied
+  before every deploy by the `db-migrate` component. Changing the treatment
+  list or the opening hours is a new migration.
 
-The site's name and the repository it links to are in `lib/site.ts`.
+The site's name and the repository it links to are in `lib/site.ts`; the
+practice's name, address, time zone and currency are in `lib/practice.ts`
+(placeholders until the practice confirms them).
 
 ```bash
 pnpm run wire:fixture      # wrangler.jsonc from the template, placeholder database ids

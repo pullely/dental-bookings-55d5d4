@@ -1,6 +1,6 @@
 # web
 
-The todo list (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, per environment)
+The booking site (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, per environment)
 
 A Cloudflare Worker with Static Assets (server rendering plus static files), deployed per environment by its CI lane.
 

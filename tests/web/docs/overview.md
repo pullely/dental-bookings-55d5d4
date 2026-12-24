@@ -1,6 +1,6 @@
 # web-tests
 
-The todo list's tests (the page, the form and the server actions against an in-memory D1), run on every pull request
+The site's tests (the treatments page, booking for a treatment and the treatment reads, against the real migrations in SQLite behind a stand-in D1), run on every pull request
 
 The test suite for **web**. It deploys nothing: its lane installs, builds and runs the tests.
 

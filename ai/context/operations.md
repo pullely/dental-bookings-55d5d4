@@ -10,7 +10,7 @@ other source.
 
 ## What this system is
 
-A todo list on Cloudflare alone, expressed as an Orun component-native
+A dental practice's booking site on Cloudflare alone, expressed as an Orun component-native
 desired-state repo.
 
 - **`infra/terraform/cloudflare-d1`** — one Cloudflare D1 database per
@@ -25,12 +25,12 @@ desired-state repo.
   on a pull request and applies on a merge, finding the database through
   `WIRING_CLOUDFLARE_D1`.
 - **`apps/web`** — the site: Next.js built by `@opennextjs/cloudflare` into
-  one Worker plus Static Assets. The page renders per request and lists the
-  `todos` table through the `DB` D1 binding; adding and removing a todo are
-  server actions (`app/actions.ts`). `lib/turso.ts` is the libSQL client's
+  one Worker plus Static Assets. Its pages render per request: `/` lists the
+  `treatments` table through the `DB` D1 binding, and `/book/<treatment>`
+  opens booking for one of them. `lib/turso.ts` is the libSQL client's
   `execute()` shape over D1.
-- **`tests/web`**, **`tests/db`** — the list and the actions against an
-  in-memory D1, and the migrations applied through the runner into real
+- **`tests/web`**, **`tests/db`** — the pages and the treatment reads
+  against the real migrations in SQLite, and the migrations applied through the runner into real
   SQLite (vitest), verified on the `dev` rung.
 - **`tooling/*`** — shared TypeScript and ESLint configuration, the wrangler
   renderer that turns `wrangler.template.jsonc` plus a wiring document into
@@ -65,8 +65,8 @@ before anything else.
 4. `apps/web` renders `wrangler.jsonc` from that document (the real
    database id), builds once per environment, `wrangler deploy` ships
    `dental-bookings-55d5d4-web-<env>`, and a smoke test fetches `/` and requires the
-   list's row count (`data-todos="N"`) — which only a Worker that queried
-   the migrated `todos` table renders.
+   treatment count (`data-treatments="N"`, N at least 1) — which only a
+   Worker that queried the migrated, seeded `treatments` table renders.
 5. `prod` deploys after `stage` has converged on the same commit
    (`environments.prod.promotion` in intent.yaml).
 6. **The convergence run is the deployment.** A green run means every
@@ -115,8 +115,8 @@ Caveats that matter:
 
 ```bash
 # the site on each environment (also recorded, probed, in deployment.md);
-# the list's row count is in the HTML
-curl -s https://dental-bookings-55d5d4-web-stage.rahulvarghesepullely.workers.dev/ | grep -Eo 'data-todos="[0-9]+"'
+# the treatment count is in the HTML
+curl -s https://dental-bookings-55d5d4-web-stage.rahulvarghesepullely.workers.dev/ | grep -Eo 'data-treatments="[0-9]+"'
 curl -s -o /dev/null -w '%{http_code}\n' https://dental-bookings-55d5d4-web-prod.rahulvarghesepullely.workers.dev/
 
 # the wiring the migrations and deploys read, and workspace readiness
@@ -134,7 +134,7 @@ orun integrations list --org <ws> --json && orun cloud check --org <ws>
 | deploy a change | merge to `main`; watch the run; failed lanes → `gh run rerun --failed` |
 | deploy by hand | Orunbase's Deploy button, or `gh workflow run ci.yml --ref main -f environment=<env> [-f component=<a,b>]` — the named components (blank: every one) run in that environment as a merge runs them; started off `main` it is refused |
 | redeploy without a change | edit the last line of `apps/web/component.yaml` (`# orun: redeploy <reason> <stamp>`) and merge — it is a deploy trigger, nothing reads it |
-| query a live database | `wrangler d1 execute <name> --remote --command "SELECT count(*) FROM todos"` (the name is in the environment's `WIRING_CLOUDFLARE_D1`) |
+| query a live database | `wrangler d1 execute <name> --remote --command "SELECT count(*) FROM treatments"` (the name is in the environment's `WIRING_CLOUDFLARE_D1`) |
 | add a binding (R2, KV, another D1) | a Terraform root under `infra/terraform/` that publishes `WIRING_<ROOT>`, a token in `wrangler.template.jsonc`, its fixture entry, the root in the build's `--components`, the `WIRING_<ROOT>_<ENV>` secretEnv and an enforced `dependsOn` on it in `apps/web/component.yaml` |
 | serve a custom domain | attach it to the Worker in Cloudflare (README, "Custom domain"), then replace the placeholder `dental-bookings-55d5d4.example.com` in `intent.yaml`'s `BASE_DOMAIN` with it |
 | add a runtime secret | `orun secrets set <KEY> --org <ws> --env <env>` |
@@ -147,8 +147,8 @@ idempotent.
 
 ## Evolution
 
-D1 has no interactive transactions and caps a database's size; the todo list
-needs neither. Structural changes follow the same contract that deployed the
+D1 has no interactive transactions and caps a database's size; the site so
+far needs neither. Structural changes follow the same contract that deployed the
 site: add a component under `apps/`, `infra/` or `packages/` with a
 `component.yaml`, land it as a pull request, and the convergence run applies
 it.

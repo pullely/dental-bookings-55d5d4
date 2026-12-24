@@ -26,5 +26,14 @@ export const manifest: MigrationManifest = {
       description:
         "The todos table — id INTEGER PRIMARY KEY AUTOINCREMENT, description TEXT NOT NULL — as the upstream template created it on first use",
     },
+    {
+      id: "020_booking_catalog",
+      context: "app",
+      path: "020_booking_catalog/up.sql",
+      checksum:
+        "fdfefceedf6e2b2ee3462868f92bdc8688953dcda014b7992d5b79907a15945c",
+      description:
+        "Booking: the treatments and opening_hours tables, seeded with the practice's (placeholder) treatment list and weekly hours",
+    },
   ],
 };

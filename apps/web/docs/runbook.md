@@ -22,7 +22,7 @@ After a deploy the lane runs this smoke against the environment it
 deployed (`ORUN_ENVIRONMENT`); `DEPLOYED_URL` overrides the URL:
 
 ```bash
-html=$(curl -sfL "${DEPLOYED_URL}/") && echo "${html}" | grep -Eq 'data-todos="[0-9]+"'
+html=$(curl -sfL "${DEPLOYED_URL}/") && echo "${html}" | grep -Eq 'data-treatments="[1-9][0-9]*"'
 ```
 
 ## Rollback

@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: SITE_NAME,
-  description: "Next.js Server Actions Demo + Cloudflare D1",
+  description: "See the practice's treatments and book a time online.",
 };
 
 export default function RootLayout({
