@@ -94,11 +94,12 @@ describe("db-migrate apply, over the D1 REST API, into real SQLite", () => {
     const adapter = new D1ApiAdapter("acct", "db-id", "token", fetchImpl);
     const result = await runMigrations(manifest, { mode: "apply", migrationsDir, adapter });
     expect(result.failed).toBeNull();
-    expect(result.applied).toEqual(["000_control_baseline", "010_todos"]);
-    expect(tables(db)).toEqual(["_migrations_applied", "_migrations_lock", "todos"]);
+    expect(result.applied).toEqual(["000_control_baseline", "010_todos", "020_booking_catalog"]);
+    expect(tables(db)).toEqual(["_migrations_applied", "_migrations_lock", "opening_hours", "todos", "treatments"]);
     expect(db.prepare("SELECT id FROM _migrations_applied ORDER BY id").all().map((r) => r.id)).toEqual([
       "000_control_baseline",
       "010_todos",
+      "020_booking_catalog",
     ]);
     // The lock is released, and every call was the account's database with the token.
     expect(db.prepare("SELECT * FROM _migrations_lock").all()).toEqual([]);
@@ -107,11 +108,44 @@ describe("db-migrate apply, over the D1 REST API, into real SQLite", () => {
     );
     expect(new Set(requests.map((r) => r.auth))).toEqual(new Set(["Bearer token"]));
 
-    // The page's own statements (app/actions.ts, app/todo-list.tsx) on that schema.
-    db.prepare("INSERT INTO todos (description) VALUES (?)").all("buy milk");
-    db.prepare("INSERT INTO todos (description) VALUES (?)").all("ship it");
-    db.prepare("DELETE FROM todos WHERE id = ?").all("1");
-    expect(db.prepare("SELECT * FROM todos").all().map((r) => ({ ...r }))).toEqual([{ id: 2, description: "ship it" }]);
+    // The site's own reads (apps/web/lib/treatments.ts) on that schema.
+    expect(
+      db.prepare("SELECT slug, name, minutes, price_from FROM treatments ORDER BY position").all().map((r) => ({ ...r })),
+    ).toEqual([
+      { slug: "check-up", name: "Check-up", minutes: 30, price_from: 4500 },
+      { slug: "hygienist-clean", name: "Hygienist clean", minutes: 45, price_from: 6500 },
+      { slug: "filling", name: "Filling", minutes: 60, price_from: 12000 },
+      { slug: "whitening", name: "Whitening", minutes: 90, price_from: 25000 },
+    ]);
+    expect(db.prepare("SELECT slug FROM treatments WHERE slug = ?").all("filling").map((r) => r.slug)).toEqual([
+      "filling",
+    ]);
+  });
+
+  it("seeds the opening hours: Monday to Friday, 09:00 to 17:00, and no other day", async () => {
+    const { fetchImpl } = fakeD1(db);
+    await runMigrations(manifest, { mode: "apply", migrationsDir, adapter: new D1ApiAdapter("acct", "db-id", "token", fetchImpl) });
+    expect(db.prepare("SELECT weekday, opens, closes FROM opening_hours ORDER BY weekday").all().map((r) => ({ ...r }))).toEqual(
+      [1, 2, 3, 4, 5].map((weekday) => ({ weekday, opens: "09:00", closes: "17:00" })),
+    );
+  });
+
+  it("refuses treatments and hours the booking diary could not work with", async () => {
+    const { fetchImpl } = fakeD1(db);
+    await runMigrations(manifest, { mode: "apply", migrationsDir, adapter: new D1ApiAdapter("acct", "db-id", "token", fetchImpl) });
+    const addTreatment = (slug: string, minutes: number, position: number) =>
+      db
+        .prepare("INSERT INTO treatments (slug, name, minutes, price_from, position) VALUES (?, ?, ?, ?, ?)")
+        .all(slug, "x", minutes, 100, position);
+    expect(() => addTreatment("odd-length", 20, 10)).toThrow(/CHECK constraint failed/);
+    expect(() => addTreatment("Not A Slug", 30, 11)).toThrow(/CHECK constraint failed/);
+    expect(() => addTreatment("check-up", 30, 12)).toThrow(/UNIQUE constraint failed/);
+    expect(() => db.prepare("INSERT INTO opening_hours VALUES (0, '17:00', '09:00')").all()).toThrow(
+      /CHECK constraint failed/,
+    );
+    expect(() => db.prepare("INSERT INTO opening_hours VALUES (7, '09:00', '17:00')").all()).toThrow(
+      /CHECK constraint failed/,
+    );
   });
 
   it("applies nothing twice: a second run skips what the ledger recorded", async () => {
@@ -121,7 +155,8 @@ describe("db-migrate apply, over the D1 REST API, into real SQLite", () => {
     db.prepare("INSERT INTO todos (description) VALUES (?)").all("kept");
     const again = await runMigrations(manifest, { mode: "apply", migrationsDir, adapter });
     expect(again.applied).toEqual([]);
-    expect(again.skipped).toEqual(["000_control_baseline", "010_todos"]);
+    expect(again.skipped).toEqual(["000_control_baseline", "010_todos", "020_booking_catalog"]);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM treatments").all()[0]?.n).toBe(4);
     expect(db.prepare("SELECT description FROM todos").all().map((r) => r.description)).toEqual(["kept"]);
   });
 

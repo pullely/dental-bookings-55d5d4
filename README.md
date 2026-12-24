@@ -1,9 +1,9 @@
 # dental-bookings-55d5d4
 
-A todo list whose server actions insert and delete rows in SQLite — Next.js
-on **Cloudflare Workers + Static Assets** through
-[`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare), with the
-todos in a **Cloudflare D1** database that Terraform provisions per
+A dental practice's booking site — patients see its treatments and book a
+time — in Next.js on **Cloudflare Workers + Static Assets** through
+[`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare), with its
+data in a **Cloudflare D1** database that Terraform provisions per
 environment and whose schema is applied by migrations before every deploy.
 
 ## Live deployment
@@ -39,7 +39,7 @@ pnpm build              # next build + opennextjs-cloudflare build → apps/web/
 ```
 
 ```bash
-pnpm --filter @app/web db:migrate:local   # create the todos table in wrangler's local D1
+pnpm --filter @app/web db:migrate:local   # create and seed the tables in wrangler's local D1
 pnpm --filter @app/web dev                # http://localhost:3000 — the local D1 through wrangler's platform proxy
 pnpm --filter @app/web preview            # wrangler dev over the built Worker, same local D1
 ```
